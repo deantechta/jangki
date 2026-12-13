@@ -83,8 +83,8 @@ select{font:inherit;font-size:15px;color:var(--ink);background:var(--card);borde
 <p><b>“장군!”</b> 상대 궁을 잡겠다고 알리는 말이에요.</p>
 <p><b>“멍군!”</b> 장군을 피하거나 막았다고 대답하는 말이에요.</p>
 <p><b>“외통수!”</b> 피할 방법이 하나도 없으면 게임이 끝나요.</p>
-<p style="color:var(--sub);font-size:14px"><b>빅장</b>은 두 궁이 사이에 아무 말 없이 마주 보는 모양이에요. 상대가 풀지 않으면 점수로 판정해요. 외통수가 어려울 때는 「점수 판정」을 누르세요. 점수는 차 13, 포 7, 마 5, 상 3, 사 3, 졸·병 2이고, 나중에 두는 한은 1.5점을 더 받아요. 집이나 대회마다 규칙이 조금 다를 수 있어요.</p>
-<p style="color:var(--sub);font-size:12px">버전 9 · 오늘의 문제, 컴퓨터 5단계, 단계별 판, 잡은 말 보관함, 힌트, 다시 보기, 배지</p>
+<p style="color:var(--sub);font-size:14px">이 게임에는 빅장 규칙이 없어서 두 궁이 마주 봐도 그대로 둘 수 있어요. 외통수가 어려울 때는 「점수 판정」을 누르세요. 점수는 차 13, 포 7, 마 5, 상 3, 사 3, 졸·병 2이고, 나중에 두는 한은 1.5점을 더 받아요. 집이나 대회마다 규칙이 조금 다를 수 있어요.</p>
+<p style="color:var(--sub);font-size:12px">버전 10 · 빅장 규칙 없음 · 오늘의 문제, 컴퓨터 5단계, 단계별 판, 잡은 말 보관함, 힌트, 다시 보기, 배지</p>
 </main>
 <script>
 const NS='http://www.w3.org/2000/svg',X=x=>26+x*44,Y=(l,y)=>26+y*l.sy;
@@ -281,17 +281,17 @@ if(!stars[stage]){stars[stage]=1;LS.set('janggi-stars',stars);stageOpts();msg=`<
 if([1,2,3,4,5].every(i=>stars[i]))badge('allstage');return msg}
 function render(msg){const nm=gl.fresh;gl.fresh=false;if(gl.hintEl){gl.hintEl.remove();gl.hintEl=null}
 draw(gl,gb,sel,opts(sel));
-const c=!result&&checked(gb,turn),mate=c&&!gb.filter(p=>p.s==turn).some(p=>legal(p).length),big=!result&&!c&&facing(gb);over=!!result||mate;
+const c=!result&&checked(gb,turn),mate=c&&!gb.filter(p=>p.s==turn).some(p=>legal(p).length);over=!!result||mate;
 if(over&&!counted){counted=result?winner:other(turn);W()[counted]++;saveW();msg=onWin(counted,mate)+(msg||'')}
-if(nm&&!result){const k=gb.find(p=>p.s==turn&&p.t=='K');if(mate)shout(gl,k,'외통수!');else if(c){shout(gl,k,'장군!');if(humanCan(other(turn)))badge('check')}else if(big)shout(gl,k,'빅장!')}
+if(nm&&!result){const k=gb.find(p=>p.s==turn&&p.t=='K');if(mate)shout(gl,k,'외통수!');else if(c){shout(gl,k,'장군!');if(humanCan(other(turn)))badge('check')}}
 if(gl.warn){msg=(msg||'')+`<span style="color:#b8650a">! 방금 옮긴 ${eun(name(gl.warn))} 상대에게 잡힐 수 있어요.</span><br>`;gl.warn=null}
 board2();trays();const tail=over?'<br><small>「다시 보기」로 한 수씩 돌아볼 수 있어요.</small>':'';
-document.getElementById('status').innerHTML=(result?result+'<br>'+(msg||''):mate?`<b>외통수! ${who(other(turn))} 편이 이겼어요.</b><br>${msg||''}`:`${c?'<b>장군!</b> 궁을 지켜야 해요.<br>':''}${big?'<b>빅장!</b> 궁을 피하거나 사이를 막으세요. 그대로 두거나 쉬면 점수로 판정해요.<br>':''}${msg||''}<b>${who(turn)}</b> 차례예요.${aiTurn()?' 생각하고 있어요…':''}`)+tail}
+document.getElementById('status').innerHTML=(result?result+'<br>'+(msg||''):mate?`<b>외통수! ${who(other(turn))} 편이 이겼어요.</b><br>${msg||''}`:`${c?'<b>장군!</b> 궁을 지켜야 해요.<br>':''}${msg||''}<b>${who(turn)}</b> 차례예요.${aiTurn()?' 생각하고 있어요…':''}`)+tail}
 function play(p,m){const was=facing(gb),x=m.x,y=m.y,victim=at(gb,x,y),warn=m.k=='risk';sel=null;moving=true;gl.hit=!!victim;if(gl.hintEl){gl.hintEl.remove();gl.hintEl=null}
 hist.push({b:gb.map(q=>({...q})),turn,mv:[p.x,p.y,x,y]});
 walk(gl,p,m,()=>{gl.boom=gl.hit;gb=gb.filter(q=>q==p||q.x!=x||q.y!=y);p.x=x;p.y=y;const mover=turn;turn=other(turn);moving=false;gl.fresh=true;gl.warn=warn&&humanCan(mover)&&p;
 if(victim&&victim.t=='R'&&humanCan(mover))badge('car');
-if(was&&facing(gb))result=judge('빅장을 피하지 않았어요.');else if(!gb.some(q=>'RCHEP'.includes(q.t)))result=judge('양쪽 모두 공격할 말이 없어요.');render();aiGo()})}
+if(!gb.some(q=>'RCHEP'.includes(q.t)))result=judge('양쪽 모두 공격할 말이 없어요.');render();aiGo()})}
 function aiGo(){if(over||replay||!aiTurn()||thinking)return;thinking=true;setTimeout(()=>{const m=eThink(toE(gb),8,AI());thinking=false;if(over||replay||!aiTurn())return render();if(m==null){hist.push({b:gb.map(q=>({...q})),turn,pass:true});turn=other(turn);return render('컴퓨터가 움직일 수 있는 말이 없어서 한 수 쉬었어요.<br>')}
 const f=(m/90)|0,t=m%90,p=at(gb,f%9,(f/9)|0),mv=p&&legal(p).find(q=>q.x==t%9&&q.y==((t/9)|0));if(!mv)return render();play(p,mv)},AI()==1?500:350)}
 const gl=setup(document.getElementById('game'),(x,y)=>{if(over||moving||thinking||replay||aiTurn())return;
@@ -306,7 +306,7 @@ document.getElementById('new').onclick=fresh;
 document.getElementById('modeSel').onchange=e=>{mode=e.target.value;LS.set('janggi-pref',{mode,stage});fresh()};
 document.getElementById('stageSel').onchange=e=>{stage=+e.target.value;LS.set('janggi-pref',{mode,stage});fresh()};
 document.getElementById('undo').onclick=()=>{if(moving||thinking||replay||!hist.length)return;let h=hist.pop();if(AI()&&h.turn==aiSide&&hist.length)h=hist.pop();gb=h.b;turn=h.turn;sel=null;result=null;if(counted){W()[counted]--;saveW();counted=null}render()};
-document.getElementById('pass').onclick=()=>{if(moving||over||thinking||replay||aiTurn())return;sel=null;if(checked(gb,turn))return render('장군일 때는 쉴 수 없어요.<br>');const twice=hist.length&&hist[hist.length-1].pass,was=facing(gb);hist.push({b:gb.map(q=>({...q})),turn,pass:true});turn=other(turn);if(was)result=judge('빅장을 받았어요.');else if(twice)result=judge('두 편이 모두 한 수 쉬었어요.');render();aiGo()};
+document.getElementById('pass').onclick=()=>{if(moving||over||thinking||replay||aiTurn())return;sel=null;if(checked(gb,turn))return render('장군일 때는 쉴 수 없어요.<br>');const twice=hist.length&&hist[hist.length-1].pass,was=facing(gb);hist.push({b:gb.map(q=>({...q})),turn,pass:true});turn=other(turn);if(twice)result=judge('두 편이 모두 한 수 쉬었어요.');render();aiGo()};
 document.getElementById('navBtn').onclick=e=>{nav=!nav;if(nav)usedNav=true;e.target.textContent=nav?'안내 끄기':'안내 켜기';e.target.setAttribute('aria-pressed',nav);document.getElementById('legend').style.display=nav?'':'none';if(!moving&&!replay)render()};
 document.getElementById('zero').onclick=()=>{winsAll[mode]={cho:0,han:0};saveW();board2()};
 document.getElementById('judgeBtn').onclick=()=>{if(moving||over||thinking||replay)return;sel=null;if(checked(gb,turn))return render('장군일 때는 판정할 수 없어요.<br>');hist.push({b:gb.map(q=>({...q})),turn,judge:true});result=judge('외통수가 나기 어려워 판정하기로 했어요.');render()};
