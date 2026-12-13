@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>눌러서 배우는 장기</title>
+<meta name="claude:search" content="아이와 함께 보는 한국 장기 입문 글. 장기 말을 고르고 장기판을 눌러 움직이는 법을 연습하고, 두 사람이 한 판을 둘 수 있다. 팔각형 말에 한자와 한글을 함께 표시한 Korean chess 튜토리얼.">
+<style>
+:root{--bg:#f6f7f2;--card:#fff;--ink:#1f2a24;--sub:#566159;--line:#d8ddd2;--cho:#14704a;--han:#b3261e;--wood:#e9c98a;--grid:#6b4a1f;--piece:#fdf3da;--go:#1668d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141815;--card:#1d231f;--ink:#eef2ec;--sub:#a9b4ac;--line:#333d36;--cho:#5fd3a0;--han:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141815;--card:#1d231f;--ink:#eef2ec;--sub:#a9b4ac;--line:#333d36;--cho:#5fd3a0;--han:#ff8a80}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+main{max-width:460px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:28px;margin:0 0 6px;line-height:1.3}h2{font-size:20px;margin:36px 0 8px}p{margin:0 0 12px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:focus-visible,g:focus-visible{outline:3px solid #1668d6}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>눌러서 배우는 장기</h1>
+<p>장기는 두 편이 말을 번갈아 움직여 상대의 <b>궁(임금님)</b>을 잡는 놀이예요. 초록 글자는 <b>초</b>, 빨간 글자는 <b>한</b> 편이에요.</p>
+
+<style>.set{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.set button{display:flex;flex-direction:column;align-items:center;padding:8px 2px;line-height:1.3;font-size:14px}.set button[aria-pressed="true"]{border:3px solid var(--go);padding:6px 0}.pair{display:flex;gap:2px;align-items:center}.pair svg{width:36px;height:36px}
+svg.board{display:block;width:100%;height:auto;border-radius:12px;background:#e9c98a;touch-action:manipulation;user-select:none}.pc{transition:transform .35s ease;cursor:pointer}
+.say{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;min-height:4em}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}</style>
+
+<h2>1. 말을 골라 직접 움직여 보기</h2>
+<p>말을 고른 뒤, 장기판의 <b>파란 동그라미</b>를 누르세요. 계속 눌러서 옮겨 다닐 수 있어요.</p>
+<p><button id="snd" aria-pressed="true">소리·진동 켜짐</button></p>
+<div class="set" id="set"></div>
+<div class="say" id="info" aria-live="polite"></div>
+<svg class="board" id="practice" viewBox="0 0 404 448" role="group" aria-label="연습 장기판"></svg>
+<div class="row"><button id="reset">처음 자리로</button></div>
+
+<h2>2. 둘이서 한 판 두기</h2>
+<p>움직일 말을 누르면 갈 수 있는 곳이 보여요. 초가 먼저 둬요.</p>
+<style>#full{margin-bottom:8px;width:100%;background:#1668d6;color:#fff;border-color:#1668d6;font-weight:700}
+#play.on{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 4px) calc(env(safe-area-inset-bottom) + 6px) calc(env(safe-area-inset-left) + 4px)}
+#play.on #full{display:none}#play.on .say{margin:0 0 6px;min-height:0;padding:6px 12px;text-align:center}#play.on #box{flex:1;min-height:0}#play.on svg.board{height:100%;background:#e9c98a}#play.on .row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}#play.on .row button{padding:10px 2px;font-size:14px}#close{display:none}#play.on #close{display:block}</style>
+<div id="play"><button id="full">화면 꽉 채워서 두기</button>
+<div class="say" id="status" aria-live="polite"></div>
+<div id="box"><svg class="board" id="game" viewBox="0 0 404 448" role="group" aria-label="대국 장기판"></svg></div>
+<div class="row"><button id="new">새 판</button><button id="undo">한 수 무르기</button><button id="pass">한 수 쉬기</button><button id="judgeBtn">점수 판정</button><button id="snd2" aria-pressed="true">소리 끄기</button><button id="close">닫기</button></div></div>
+
+<h2>3. 아이에게 알려줄 세 마디</h2>
+<p><b>“장군!”</b> 상대 궁을 잡겠다고 알리는 말이에요.</p>
+<p><b>“멍군!”</b> 장군을 피하거나 막았다고 대답하는 말이에요.</p>
+<p><b>“외통수!”</b> 피할 방법이 하나도 없으면 게임이 끝나요.</p>
+<p style="color:var(--sub);font-size:14px"><b>빅장</b>은 두 궁이 사이에 아무 말 없이 마주 보는 모양이에요. 상대가 풀지 않으면 점수로 판정해요. 외통수가 어려울 때는 「점수 판정」을 누르세요. 점수는 차 13, 포 7, 마 5, 상 3, 사 3, 졸·병 2이고, 나중에 두는 한은 1.5점을 더 받아요. 집이나 대회마다 규칙이 조금 다를 수 있어요.</p>
+</main>
+<script>
+const NS='http://www.w3.org/2000/svg',X=x=>26+x*44,Y=(l,y)=>26+y*l.sy;
+const HAN={cho:{K:'楚',A:'士',R:'車',C:'包',H:'馬',E:'象',P:'卒'},han:{K:'漢',A:'士',R:'車',C:'包',H:'馬',E:'象',P:'兵'}};
+const name=p=>({K:'궁',A:'사',R:'차',C:'포',H:'마',E:'상',P:p.s=='cho'?'졸':'병'})[p.t];
+const size=t=>t=='K'?22:(t=='A'||t=='P')?17:20;
+const col={cho:'#0d5c3b',han:'#a81f17'};
+function shape(p){const r=size(p.t),a=r*.414;
+return `<polygon points="${-a},${-r} ${a},${-r} ${r},${-a} ${r},${a} ${a},${r} ${-a},${r} ${-r},${a} ${-r},${-a}" fill="#fdf3da" stroke="#7a5524" stroke-width="2"/><text y="${-r*.18}" text-anchor="middle" dominant-baseline="central" font-family="'Noto Serif KR','Nanum Myeongjo',serif" font-weight="700" font-size="${r*.95}" fill="${col[p.s]}">${HAN[p.s][p.t]}</text><text y="${r*.62}" text-anchor="middle" dominant-baseline="central" font-weight="700" font-size="${Math.max(9,r*.48)}" fill="${col[p.s]}">${name(p)}</text>`}
+const on=(x,y)=>x>=0&&x<9&&y>=0&&y<10;
+const palace=(x,y)=>x>=3&&x<=5&&(y<=2||y>=7);
+const center=y=>y<=2?1:8;
+const diagPoint=(x,y)=>palace(x,y)&&Math.abs(x-4)==Math.abs(y-center(y));
+const at=(b,x,y)=>b.find(p=>p.x==x&&p.y==y);
+function moves(b,p){const out=[],add=(x,y,path)=>{const q=at(b,x,y);if(on(x,y)&&!(q&&q.s==p.s))out.push({x,y,path:path||[[x,y]]})};
+const orth=[[1,0],[-1,0],[0,1],[0,-1]],diag=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const dstep=(dx,dy)=>diagPoint(p.x,p.y)&&diagPoint(p.x+dx,p.y+dy)&&center(p.y)==center(p.y+dy);
+if(p.t=='K'||p.t=='A'){for(const[dx,dy]of orth)if(palace(p.x+dx,p.y+dy))add(p.x+dx,p.y+dy);for(const[dx,dy]of diag)if(dstep(dx,dy))add(p.x+dx,p.y+dy)}
+if(p.t=='P'){const f=p.s=='cho'?-1:1;add(p.x+1,p.y);add(p.x-1,p.y);add(p.x,p.y+f);for(const dx of[1,-1])if(dstep(dx,f))add(p.x+dx,p.y+f)}
+if(p.t=='R'){for(const[dx,dy]of orth)for(let x=p.x+dx,y=p.y+dy;on(x,y);x+=dx,y+=dy){add(x,y);if(at(b,x,y))break}
+for(const[dx,dy]of diag)for(let x=p.x+dx,y=p.y+dy;diagPoint(p.x,p.y)&&diagPoint(x,y)&&center(y)==center(p.y);x+=dx,y+=dy){add(x,y);if(at(b,x,y))break}}
+if(p.t=='C'){for(const[dx,dy]of orth){let over=false;for(let x=p.x+dx,y=p.y+dy;on(x,y);x+=dx,y+=dy){const q=at(b,x,y);if(!over){if(q){if(q.t=='C')break;over=true}}else{if(!q||q.t!='C')add(x,y);if(q)break}}}
+for(const[dx,dy]of diag){const x=p.x+2*dx,y=p.y+2*dy,m=at(b,p.x+dx,p.y+dy),q=at(b,x,y);if(diagPoint(p.x,p.y)&&diagPoint(x,y)&&center(y)==center(p.y)&&m&&m.t!='C'&&!(q&&q.t=='C'))add(x,y)}}
+if(p.t=='H'||p.t=='E'){const n=p.t=='H'?1:2;for(const[dx,dy]of orth)for(const k of[1,-1]){const sx=dx||k,sy=dy||k;const path=[[p.x+dx,p.y+dy]];for(let i=1;i<=n;i++)path.push([p.x+dx+sx*i,p.y+dy+sy*i]);
+const end=path[path.length-1];if(on(...end)&&path.slice(0,-1).every(c=>!at(b,...c)))add(...end,path)}}
+return out}
+function el(tag,attr,html){const e=document.createElementNS(NS,tag);for(const k in attr)e.setAttribute(k,attr[k]);if(html)e.innerHTML=html;return e}
+function grid(lay){let g='';const L=(a,b,c,d)=>g+=`<line x1="${X(a)}" y1="${Y(lay,b)}" x2="${X(c)}" y2="${Y(lay,d)}" stroke="#6b4a1f" stroke-width="1.3"/>`;
+for(let x=0;x<9;x++)L(x,0,x,9);for(let y=0;y<10;y++)L(0,y,8,y);for(const t of[0,7]){L(3,t,5,t+2);L(5,t,3,t+2)}
+lay.lines.innerHTML=g}
+function setup(svg,tap){const lay={svg,sy:44,lines:el('g'),marks:el('g'),pcs:el('g'),dots:el('g'),nodes:new Map()};svg.innerHTML='';svg.append(lay.lines,lay.marks,lay.pcs,lay.dots);
+svg.addEventListener('click',e=>{const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());const x=Math.round((q.x-26)/44),y=Math.round((q.y-26)/lay.sy);if(on(x,y))tap(x,y)});grid(lay);return lay}
+function draw(lay,b,sel,ms){const seen=new Set();for(const p of b){seen.add(p.id);let n=lay.nodes.get(p.id);if(!n){n=el('g',{class:'pc',tabindex:0},shape(p));n.addEventListener('keydown',e=>{if(e.key=='Enter')n.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:n.getBoundingClientRect().x+n.getBoundingClientRect().width/2,clientY:n.getBoundingClientRect().y+n.getBoundingClientRect().height/2}))});lay.nodes.set(p.id,n);lay.pcs.append(n)}n.style.transform=`translate(${X(p.x)}px,${Y(lay,p.y)}px)`}
+for(const[id,n]of lay.nodes)if(!seen.has(id)){n.remove();lay.nodes.delete(id)}
+lay.marks.innerHTML=sel?`<circle cx="${X(sel.x)}" cy="${Y(lay,sel.y)}" r="27" fill="#1668d6" opacity=".35"/>`:'';
+lay.dots.innerHTML=ms.map((m,i)=>{const q=at(b,m.x,m.y);return `<circle tabindex="0" data-i="${i}" cx="${X(m.x)}" cy="${Y(lay,m.y)}" r="${q?24:11}" fill="${q?'none':'#1668d6'}" stroke="${q?'#1668d6':'#fff'}" stroke-width="${q?5:2}" style="cursor:pointer"/>`}).join('');
+lay.dots.querySelectorAll('circle').forEach(c=>c.onkeydown=e=>{if(e.key=='Enter'){const r=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2}))}})}
+let ac,noise=true;
+function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()}catch(e){}}
+for(const ev of['pointerdown','touchend','keydown'])document.addEventListener(ev,wake,true);
+function knock(svg,hit){if(!noise)return;
+try{const t=ac.currentTime,o=(f,v,d,type)=>{const s=ac.createOscillator(),g=ac.createGain();s.type=type;s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*.6,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(ac.destination);s.start(t);s.stop(t+d)};
+o(hit?180:230,.7,.12,'sine');o(hit?900:1250,.35,.05,'triangle')}catch(e){}
+try{navigator.vibrate&&navigator.vibrate(hit?[60,40,60]:35)}catch(e){}
+try{svg.animate([{transform:'translateY(0)'},{transform:`translateY(${hit?5:2}px)`},{transform:'translateY(0)'}],{duration:120})}catch(e){}}
+function walk(lay,p,m,done){const hit=lay.hit;const n=lay.nodes.get(p.id);lay.dots.innerHTML=lay.marks.innerHTML='';lay.pcs.append(n);let i=0;(function step(){if(i<m.path.length){const[x,y]=m.path[i++];n.style.transform=`translate(${X(x)}px,${Y(lay,y)}px)`;setTimeout(step,330)}else{knock(lay.svg,hit);done()}})()}
+let uid=0;const mk=(t,s,x,y)=>({t,s,x,y,id:++uid});
+
+const LESSON={
+K:['임금님. 네모 성(X 표시) 안에서 선을 따라 한 걸음씩 걸어요. 잡히면 져요.',[4,8],[]],
+A:['임금님의 호위무사. 궁처럼 성 안에서만 선을 따라 한 걸음씩 가요.',[3,9],[['K','cho',4,8]]],
+R:['자동차. 길이 뚫려 있으면 곧게 원하는 만큼 달려요. 가장 힘센 말이에요.',[4,6],[['P','cho',4,3],['P','han',7,6]]],
+C:['대포. 말 하나를 꼭 뛰어넘어야 움직여요. 다른 포는 넘지도 잡지도 못해요.',[2,7],[['P','cho',2,5],['P','cho',4,7],['P','han',2,2]]],
+H:['말. 곧게 한 칸, 그다음 비스듬히 한 칸. “쭉, 비스듬!” 첫 칸에 말이 있으면 그쪽은 못 가요. 지금은 위쪽이 막혀 있어요.',[4,6],[['P','cho',4,5],['P','han',6,5]]],
+E:['코끼리. 곧게 한 칸, 비스듬히 두 칸. “쭉, 비스듬, 비스듬!” 가는 길에 말이 있으면 못 가요. 지금은 위쪽이 막혀 있어요.',[4,6],[['P','cho',4,5]]],
+P:['씩씩한 군사. 앞이나 옆으로 한 칸, 뒤로는 못 가요. 상대 성 안에서는 선을 따라 비스듬히 앞으로도 가요.',[3,3],[]]};
+let kind='R',pb,hero,busy=false;
+const pl=setup(document.getElementById('practice'),(x,y)=>{if(busy)return;const m=moves(pb,hero).find(m=>m.x==x&&m.y==y);const info=document.getElementById('info');
+if(!m){if(x!=hero.x||y!=hero.y)info.innerHTML='거기는 한 번에 못 가요. <b>파란 동그라미</b>를 눌러 보세요.';return}
+busy=true;pl.hit=!!at(pb,x,y);walk(pl,hero,m,()=>{const q=at(pb,m.x,m.y);if(q)pb.splice(pb.indexOf(q),1);hero.x=m.x;hero.y=m.y;busy=false;lesson(q?`${name(q)}을 잡았어요! `:'');})});
+function lesson(pre){const ms=moves(pb,hero);draw(pl,pb,hero,ms);document.getElementById('info').innerHTML=`<b>${name(hero)}(${HAN.cho[kind]})</b> ${pre}${LESSON[kind][0]}${ms.length?'':' <b>더 갈 곳이 없어요. 처음 자리로를 눌러 주세요.</b>'}`}
+function choose(k){if(busy)return;kind=k;const[,s,others]=LESSON[k];hero=mk(k,'cho',...s);pb=[hero,...others.map(o=>mk(...o))];
+document.querySelectorAll('#set button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==k));lesson('')}
+for(const t of['K','A','R','C','H','E','P']){const b=document.createElement('button');b.dataset.k=t;const icon=s=>`<svg viewBox="-23 -23 46 46" aria-hidden="true">${shape({t,s})}</svg>`;
+b.innerHTML=`<span class="pair">${icon('cho')}${icon('han')}</span><span>${t=='P'?'졸·병':name({t})}</span>`;b.onclick=()=>choose(t);document.getElementById('set').append(b)}
+document.getElementById('reset').onclick=()=>choose(kind);
+
+let gb,turn,sel,hist,over,moving=false;
+const other=s=>s=='cho'?'han':'cho',side=s=>s=='cho'?'초(초록)':'한(빨강)';
+const checked=(b,s)=>{const k=b.find(p=>p.s==s&&p.t=='K');return b.some(p=>p.s!=s&&moves(b,p).some(m=>m.x==k.x&&m.y==k.y))};
+const legal=p=>moves(gb,p).filter(m=>{const nb=gb.filter(q=>q==p||q.x!=m.x||q.y!=m.y).map(q=>q==p?{...q,x:m.x,y:m.y}:q);return !checked(nb,p.s)});
+let result=null;
+const POINT={R:13,C:7,H:5,E:3,A:3,P:2,K:0};
+const facing=b=>{const[a,c]=b.filter(p=>p.t=='K');return a.x==c.x&&!b.some(p=>p.x==a.x&&p.y>Math.min(a.y,c.y)&&p.y<Math.max(a.y,c.y))};
+function judge(why){const sum=s=>gb.filter(p=>p.s==s).reduce((n,p)=>n+POINT[p.t],0),c=sum('cho'),h=sum('han')+1.5;return `${why}<br><b>점수 판정: ${side(c>h?'cho':'han')} 편 승!</b><br>초 ${c}점 · 한 ${h}점(덤 1.5 포함)`}
+function render(msg){draw(gl,gb,sel,sel?legal(sel):[]);const c=!result&&checked(gb,turn),mate=c&&!gb.filter(p=>p.s==turn).some(p=>legal(p).length),big=!result&&!c&&facing(gb);over=!!result||mate;
+document.getElementById('status').innerHTML=result?result:mate?`<b>외통수! ${side(other(turn))} 편이 이겼어요.</b>`:`${c?'<b>장군!</b> 궁을 지켜야 해요.<br>':''}${big?'<b>빅장!</b> 궁을 피하거나 사이를 막으세요. 그대로 두거나 쉬면 점수로 판정해요.<br>':''}${msg||''}<b>${side(turn)}</b> 차례예요.`}
+const gl=setup(document.getElementById('game'),(x,y)=>{if(over||moving)return;const m=sel&&legal(sel).find(m=>m.x==x&&m.y==y);
+if(m){const p=sel,was=facing(gb);sel=null;moving=true;gl.hit=!!at(gb,x,y);hist.push({b:gb.map(q=>({...q})),turn});walk(gl,p,m,()=>{gb=gb.filter(q=>q==p||q.x!=x||q.y!=y);p.x=x;p.y=y;turn=other(turn);moving=false;if(was&&facing(gb))result=judge('빅장을 피하지 않았어요.');else if(!gb.some(q=>'RCHEP'.includes(q.t)))result=judge('양쪽 모두 공격할 말이 없어요.');render()});return}
+const q=at(gb,x,y);sel=q&&q.s==turn&&q!=sel?q:null;render(sel&&!legal(sel).length?`${name(sel)}은 지금 움직일 곳이 없어요.<br>`:'')});
+function fresh(){if(moving)return;gb=[];for(const[s,r,d]of[['han',0,1],['cho',9,-1]]){['R','H','E','A',0,'A','E','H','R'].forEach((t,x)=>{if(t)gb.push(mk(t,s,x,r))});gb.push(mk('K',s,4,r+d),mk('C',s,1,r+2*d),mk('C',s,7,r+2*d));for(const x of[0,2,4,6,8])gb.push(mk('P',s,x,r+3*d))}
+turn='cho';sel=null;hist=[];result=null;render()}
+document.getElementById('new').onclick=fresh;
+document.getElementById('undo').onclick=()=>{if(moving||!hist.length)return;const h=hist.pop();gb=h.b;turn=h.turn;sel=null;result=null;render()};
+document.getElementById('pass').onclick=()=>{if(moving||over)return;sel=null;if(checked(gb,turn))return render('장군일 때는 쉴 수 없어요.<br>');const twice=hist.length&&hist[hist.length-1].pass,was=facing(gb);hist.push({b:gb.map(q=>({...q})),turn,pass:true});turn=other(turn);if(was)result=judge('빅장을 받았어요.');else if(twice)result=judge('두 편이 모두 한 수 쉬었어요.');render()};
+document.getElementById('judgeBtn').onclick=()=>{if(moving||over)return;sel=null;if(checked(gb,turn))return render('장군일 때는 판정할 수 없어요.<br>');hist.push({b:gb.map(q=>({...q})),turn});result=judge('외통수가 나기 어려워 두 사람이 판정하기로 했어요.');render()};
+const play=document.getElementById('play'),box=document.getElementById('box'),gs=document.getElementById('game');
+function fit(){let sy=44;if(play.classList.contains('on')&&box.clientWidth){sy=(box.clientHeight*404/box.clientWidth-52)/9;sy=Math.max(44,Math.min(66,sy))}gl.sy=sy;gs.setAttribute('viewBox',`0 0 404 ${52+9*sy}`);grid(gl);if(!moving)draw(gl,gb,sel,sel&&!over?legal(sel):[])}
+function full(v){play.classList.toggle('on',v);document.body.style.overflow=v?'hidden':'';try{const r=v?document.documentElement.requestFullscreen?.():document.fullscreenElement&&document.exitFullscreen();r&&r.catch(()=>{})}catch(e){}fit()}
+document.getElementById('full').onclick=()=>full(true);
+document.getElementById('close').onclick=()=>full(false);
+new ResizeObserver(fit).observe(box);
+function toggle(){noise=!noise;const a=document.getElementById('snd'),b=document.getElementById('snd2');a.textContent=noise?'소리·진동 켜짐':'소리·진동 꺼짐';b.textContent=noise?'소리 끄기':'소리 켜기';a.setAttribute('aria-pressed',noise);b.setAttribute('aria-pressed',noise)}
+document.getElementById('snd').onclick=document.getElementById('snd2').onclick=toggle;
+choose('R');fresh();
+</script>
+</body>
+</html>
