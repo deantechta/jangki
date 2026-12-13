@@ -89,9 +89,14 @@ lay.dots.querySelectorAll('circle').forEach(c=>c.onkeydown=e=>{if(e.key=='Enter'
 let ac,noise=true;
 function wake(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!='running')ac.resume()}catch(e){}}
 for(const ev of['pointerdown','touchend','keydown'])document.addEventListener(ev,wake,true);
+function clack(sr,hit){const buf=ac.createBuffer(1,Math.floor(sr*.3),sr),d=buf.getChannelData(0);
+const strike=(at,vol)=>{const start=Math.floor(at*sr),tune=.96+Math.random()*.08;
+for(const[f,amp,decay]of[[190,.55,.028],[430,.5,.022],[1150,.42,.012],[2350,.3,.007],[3900,.18,.004]]){const ph=Math.random()*.6;for(let i=0;start+i<d.length;i++){const t=i/sr;d[start+i]+=vol*amp*Math.exp(-t/decay)*Math.sin(2*Math.PI*f*tune*t+ph)}}
+let prev=0;for(let i=0;i<sr*.012&&start+i<d.length;i++){const n=Math.random()*2-1;d[start+i]+=vol*.8*(n-prev*.6)*Math.exp(-i/(sr*.0018));prev=n}};
+if(hit){strike(0,.7);strike(.075,1)}else strike(0,1);
+let max=0;for(const v of d)max=Math.max(max,Math.abs(v));for(let i=0;i<d.length;i++)d[i]*=.95/max;return buf}
 function knock(svg,hit){if(!noise)return;
-try{const t=ac.currentTime,o=(f,v,d,type)=>{const s=ac.createOscillator(),g=ac.createGain();s.type=type;s.frequency.setValueAtTime(f,t);s.frequency.exponentialRampToValueAtTime(f*.6,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(g).connect(ac.destination);s.start(t);s.stop(t+d)};
-o(hit?180:230,.7,.12,'sine');o(hit?900:1250,.35,.05,'triangle')}catch(e){}
+try{const src=ac.createBufferSource();src.buffer=clack(ac.sampleRate,hit);src.connect(ac.destination);src.start()}catch(e){}
 try{navigator.vibrate&&navigator.vibrate(hit?[60,40,60]:35)}catch(e){}
 try{svg.animate([{transform:'translateY(0)'},{transform:`translateY(${hit?5:2}px)`},{transform:'translateY(0)'}],{duration:120})}catch(e){}}
 function walk(lay,p,m,done){const hit=lay.hit;const n=lay.nodes.get(p.id);lay.dots.innerHTML=lay.marks.innerHTML='';lay.pcs.append(n);let i=0;(function step(){if(i<m.path.length){const[x,y]=m.path[i++];n.style.transform=`translate(${X(x)}px,${Y(lay,y)}px)`;setTimeout(step,330)}else{knock(lay.svg,hit);done()}})()}
