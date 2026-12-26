@@ -490,7 +490,7 @@ if(cap)return `<circle cx="${x}" cy="${y}" r="19" fill="none" stroke="${c}" stro
 return `<g><circle cx="${x}" cy="${y}" r="${k=='risk'?12:9}" fill="${c}" stroke="#fff" stroke-width="2"/>${k=='risk'?`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="14" font-weight="900" fill="#fff">!</text>`:''}</g>`}).join('')}
 function anim(lay,B,m,done){const f=m&63,t=(m>>6)&63;lay.dots.innerHTML='';const n=lay.nodes.get(B.ids[f]);if(n){lay.pcs.append(n);n.style.transform=`translate(${PX(t&7)}px,${PX(t>>3)}px)`}
 if(m>>15==2){const r=t&56,k=(t&7)==6,rn=lay.nodes.get(B.ids[k?r+7:r]),rt=k?r+5:r+3;if(rn)rn.style.transform=`translate(${PX(rt&7)}px,${PX(rt>>3)}px)`}setTimeout(done,340)}
-function opts(B,sq,nav){const S=B.S,side=S.side,r=[];for(const m of cGen(S,[]).filter(m=>(m&63)==sq)){cMake(S,m);const ill=cCheck(S,side),t=(m>>6)&63;const risk=!ill&&(S.a[t]&7)!=6&&cAtt(S.a,t,side^8);cUnmake(S);
+function opts(B,sq,nav){const S=B.S,side=S.side,r=[],hasK=cKing(S.a,side)>=0;for(const m of cGen(S,[]).filter(m=>(m&63)==sq)){cMake(S,m);const ill=hasK&&cCheck(S,side),t=(m>>6)&63;const risk=!ill&&(S.a[t]&7)!=6&&cAtt(S.a,t,side^8);cUnmake(S);
 if(ill&&!nav)continue;r.push({m,to:t,k:ill?'no':nav&&risk?'risk':'ok'})}return r}
 function attacker(B,m){const S=B.S,side=S.side;cMake(S,m);const k=cKing(S.a,side);let a=-1;for(const q of cGen(S,[]))if(((q>>6)&63)==k){a=q&63;break}const v=a>=0?S.a[a]:0;cUnmake(S);return[a,v]}
 
